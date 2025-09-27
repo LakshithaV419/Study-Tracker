@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>📚 Study Tracker</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000000">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #a4c5f0;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      text-align: center;
+      background: #000000;
+      color: white;
+      padding: 1rem;
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1rem;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .subject-box {
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      padding: 1rem;
+    }
+
+    .subject-box h2 {
+      text-align: center;
+      margin-bottom: 0.8rem;
+      padding: 0.3rem;
+      border-radius: 8px;
+      color: white;
+    }
+
+    /* Subject-specific colors */
+    .aec { background: #ffdb78; }
+    .aec h2 { background: #ffae00; }
+
+    .dlic { background: #4dff7a; }
+    .dlic h2 { background: #24a54b; }
+
+    .dsp { background: #e29ffc; }
+    .dsp h2 { background: #9706aa; }
+
+    .m3 { background: #ffa754; }
+    .m3 h2 { background: #e9770c; }
+
+    .ecn { background: #5de79b; }
+    .ecn h2 { background: #0bb867; }
+
+    .bk { background: #e9ff69; }
+    .bk h2 { background: #c4c142; }
+
+    .uhv { background: #ff9494; }
+    .uhv h2 { background: #be4d4d; }
+
+    .columns {
+      display: flex;
+      gap: 0.7rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .column {
+      flex: 1;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      max-height: 250px;
+      background: white;
+    }
+
+    .column h3 {
+      font-size: 0.95rem;
+      margin: 0 0 0.5rem 0;
+      text-align: center;
+      font-weight: bold;
+      color: black;
+    }
+
+    .tasks {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 0.5rem;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.3rem;
+    }
+
+    .task span {
+      flex: 1;
+      margin-left: 0.3rem;
+      font-size: 0.9rem;
+    }
+
+    .task span.due {
+      color: red;
+      font-weight: bold;
+    }
+
+    .task button {
+      background: transparent;
+      border: none;
+      color: #dc2626;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .add-task {
+      display: flex;
+      gap: 0.2rem;
+    }
+
+    .add-task input {
+      flex: 1;
+      padding: 0.3rem;
+      font-size: 0.85rem;
+    }
+
+    .add-task button {
+      padding: 0.3rem 0.6rem;
+      background: #2563eb;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .add-task input[type="date"] {
+      width: auto;
+    }
+
+    input[type="date"].due-date::before {
+      content: attr(placeholder);
+      color: #888;
+    }
+
+    input[type="date"].due-date:focus::before,
+    input[type="date"].due-date:not(:placeholder-shown)::before {
+      content: "";
+    }
+
+@media screen and (max-width: 768px) and (orientation: portrait) {
+  /* Portrait mode - stacked vertical layout */
+  body {
+    overflow-x: hidden;
+  }
+  
+  .container, .subject-box, .columns, .column, .add-task input {
+    box-sizing: border-box;
+  }
+
+  .container {
+    padding: 10px;
+    gap: 15px;
+    width: 100%;
+  }
+
+  .subject-box {
+    padding: 15px;
+    width: 100%;
+  }
+
+  .columns {
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+    width: 100%;
+  }
+
+  .column {
+    width: 100% !important;
+    flex: none;
+    max-height: none;
+    min-height: 200px;
+    margin: 0;
+    padding: 15px;
+  }
+
+  .column h3 {
+    font-size: 18px;
+    margin: 10px 0;
+  }
+
+  .task span,
+  .add-task input,
+  .add-task button {
+    font-size: 16px;
+  }
+
+  .add-task {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .add-task input {
+    padding: 12px;
+    width: 100%;
+  }
+
+  .add-task button {
+    padding: 12px;
+    width: 100%;
+  }
+
+  .task {
+    padding: 10px 0;
+    min-height: 44px;
+  }
+}
+
+/* Landscape mode - desktop-like layout (2 columns side by side) */
+@media screen and (max-width: 768px) and (orientation: landscape) {
+  .columns {
+    flex-direction: row !important; /* This makes it like desktop */
+    gap: 10px;
+  }
+  
+  .column {
+    flex: 1 !important; /* Equal width columns side by side */
+    width: auto !important;
+    min-height: 180px;
+  }
+  
+  /* Fix the width issues */
+  .subject-box {
+    width: 100% !important;
+    max-width: none;
+  }
+  
+  .container {
+    width: 100%;
+    padding: 10px;
+  }
+  
+  /* Ensure colored backgrounds take full width */
+  .aec, .dlic, .dsp, .m3, .ecn, .bk, .uhv {
+    width: 100% !important;
+  }
+}
+
+  </style>
+
+</head>
+<body>
+
+  <header>📚 Study Tracker</header>
+
+  <div class="container">
+    <!-- AEC -->
+    <div class="subject-box aec">
+      <h2>AEC</h2>
+      <div class="columns">
+        <div class="column" data-column="AEC-Understanding">
+          <h3>Understanding</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+        <div class="column" data-column="AEC-Notes">
+          <h3>Notes</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+      </div>
+      <div class="columns">
+        <div class="column" data-column="AEC-Assignments">
+          <h3>Assignments</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+        <div class="column" data-column="AEC-Lab">
+          <h3>Lab</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DLIC -->
+    <div class="subject-box dlic">
+      <h2>DLIC</h2>
+      <div class="columns">
+        <div class="column" data-column="DLIC-Understanding">
+          <h3>Understanding</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+        <div class="column" data-column="DLIC-Notes">
+          <h3>Notes</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+      </div>
+      <div class="columns">
+        <div class="column" data-column="DLIC-Assignments">
+          <h3>Assignments</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+        <div class="column" data-column="DLIC-Lab">
+          <h3>Lab</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DSP -->
+    <div class="subject-box dsp">
+      <h2>DSP</h2>
+      <div class="columns">
+        <div class="column" data-column="DSP-Understanding">
+          <h3>Understanding</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+        <div class="column" data-column="DSP-Notes">
+          <h3>Notes</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+      </div>
+      <div class="columns">
+        <div class="column" data-column="DSP-Assignments">
+          <h3>Assignments</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+        <div class="column" data-column="DSP-Lab">
+          <h3>Lab</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M-3 -->
+    <div class="subject-box m3">
+      <h2>M-3</h2>
+      <div class="columns">
+        <div class="column" data-column="M3-Understanding">
+          <h3>Understanding</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+        <div class="column" data-column="M3-Notes">
+          <h3>Notes</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+      </div>
+      <div class="columns">
+        <div class="column" data-column="M3-Assignments">
+          <h3>Assignments</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ECN -->
+    <div class="subject-box ecn">
+      <h2>ECN</h2>
+      <div class="columns">
+        <div class="column" data-column="ECN-Understanding">
+          <h3>Understanding</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+        <div class="column" data-column="ECN-Notes">
+          <h3>Notes</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+      </div>
+      <div class="columns">
+        <div class="column" data-column="ECN-Assignments">
+          <h3>Assignments</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BK -->
+    <div class="subject-box bk">
+      <h2>BK</h2>
+      <div class="columns">
+        <div class="column" data-column="BK-Assignments">
+          <h3>Assignments</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UHV -->
+    <div class="subject-box uhv">
+      <h2>UHV</h2>
+      <div class="columns">
+        <div class="column" data-column="UHV-Assignments">
+          <h3>Assignments</h3>
+          <div class="tasks"></div>
+          <div class="add-task"><input type="text" placeholder="New task"><input type="text" class="due-date" placeholder="Due Date">
+<button>Add</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function saveData() {
+      const allData = {};
+      document.querySelectorAll('.column').forEach(col => {
+        const key = col.dataset.column;
+        allData[key] = [];
+        col.querySelectorAll('.task').forEach(taskDiv => {
+          const checkbox = taskDiv.querySelector('input[type="checkbox"]');
+          const span = taskDiv.querySelector('span');
+          allData[key].push({
+            text: span.textContent,
+            due: span.classList.contains('due'),
+            checked: checkbox.checked
+          });
+        });
+      });
+      localStorage.setItem('studyTracker', JSON.stringify(allData));
+    }
+
+    function loadData() {
+      const data = JSON.parse(localStorage.getItem('studyTracker') || '{}');
+      Object.keys(data).forEach(key => {
+        const col = document.querySelector(`.column[data-column="${key}"] .tasks`);
+        if (!col) return;
+        col.innerHTML = '';
+        data[key].forEach(task => {
+          addTask(col, task.text, task.due, task.checked, false);
+        });
+      });
+    }
+
+    function addTask(tasksDiv, text, due, checked, save = true) {
+      const taskDiv = document.createElement('div');
+      taskDiv.className = 'task';
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = checked;
+
+      const span = document.createElement('span');
+      span.textContent = text;
+      if (due) span.classList.add('due');
+
+      const delBtn = document.createElement('button');
+      delBtn.textContent = '✕';
+
+      taskDiv.appendChild(checkbox);
+      taskDiv.appendChild(span);
+      taskDiv.appendChild(delBtn);
+
+      if (checked) {
+        tasksDiv.appendChild(taskDiv);
+        span.style.textDecoration = "line-through";
+        span.style.color = "#6b7280";
+      } else {
+        tasksDiv.prepend(taskDiv);
+      }
+
+      delBtn.addEventListener('click', () => { taskDiv.remove(); saveData(); });
+
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) {
+          tasksDiv.appendChild(taskDiv);
+          span.style.textDecoration = "line-through";
+          span.style.color = "#6b7280";
+        } else {
+          tasksDiv.prepend(taskDiv);
+          span.style.textDecoration = "none";
+          span.style.color = span.classList.contains('due') ? "red" : "black";
+        }
+        saveData();
+      });
+
+      if (save) saveData();
+    }
+
+    document.querySelectorAll('.add-task button').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const wrapper = btn.closest('.add-task');
+    const input = wrapper.querySelector('input[type="text"]');
+    const dateInput = wrapper.querySelector('.due-date'); // updated to select text-based due date
+    const taskText = input.value.trim();
+    if (taskText === "") return;
+
+    const tasksDiv = wrapper.parentElement.querySelector('.tasks');
+    const isDue = dateInput.value !== "";
+
+    let fullText = taskText;
+    if (isDue) fullText += " (Due: " + dateInput.value + ")";
+
+    addTask(tasksDiv, fullText, isDue, false);
+
+    input.value = '';
+    dateInput.value = '';
+  });
+});
+
+
+    window.addEventListener('load', loadData);
+
+    if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+
+  </script>
+
+</body>
+</html>
